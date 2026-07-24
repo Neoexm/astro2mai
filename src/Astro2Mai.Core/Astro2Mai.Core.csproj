@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\libs\MaiLib\MaiLib.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="VGAudio" Version="2.2.1" />
+  </ItemGroup>
+
+  <!-- The "Custom" version tab-title artwork, shipped by default so every conversion gets the nice
+       sprite instead of a generated text banner. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\UI_CMN_TabTitle_MaimaiTitle_Custom.png" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

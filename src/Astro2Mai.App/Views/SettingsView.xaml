@@ -1,0 +1,114 @@
+﻿<UserControl x:Class="Astro2Mai.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="28,0">
+        <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="0,16,0,28">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Settings" Margin="0,0,0,14"/>
+
+            <!-- game -->
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Game"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                            <TextBlock Text="{Binding GamePath}" FontWeight="Medium" TextWrapping="Wrap"
+                                       Foreground="{StaticResource A2M.TextBrush}"/>
+                            <TextBlock Text="{Binding GameSummary}" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
+                            <Border Style="{StaticResource ChipBorder}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                    Visibility="{Binding AquaMaiChip, Converter={StaticResource NullToCollapsed}}">
+                                <TextBlock Style="{StaticResource ChipText}" Text="{Binding AquaMaiChip}"/>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Top" Orientation="Horizontal">
+                            <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="0,0,10,0"
+                                             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>
+                            <ui:Button Content="Change..." Command="{Binding ChangeGameCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- conversion -->
+            <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Conversion"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="Output mode"/>
+                            <ComboBox SelectedIndex="{Binding ModeIndex}" HorizontalAlignment="Stretch">
+                                <ComboBoxItem Content="Auto (detect AquaMai)"/>
+                                <ComboBoxItem Content="Stock game"/>
+                                <ComboBoxItem Content="AquaMai"/>
+                            </ComboBox>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                                       Text="Auto uses AquaMai output when the mod is found next to the game."/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="Category name"/>
+                            <ui:TextBox Text="{Binding GenreName, UpdateSourceTrigger=LostFocus}"/>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                                       Text="Converted songs appear under this tab in the song list."/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- tools -->
+            <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Tools"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="16" Foreground="{StaticResource A2M.OkBrush}"
+                                       Visibility="{Binding FfmpegFound, Converter={StaticResource BoolToVis}}"/>
+                        <ui:SymbolIcon Symbol="ErrorCircle24" FontSize="16" Foreground="{StaticResource A2M.ErrBrush}"
+                                       Visibility="{Binding FfmpegFound, Converter={StaticResource InvBoolToVis}}"/>
+                        <TextBlock Text="{Binding FfmpegStatus}" Margin="8,0,0,0" VerticalAlignment="Center"
+                                   FontSize="13" TextWrapping="Wrap" Foreground="{StaticResource A2M.SubtleBrush}"/>
+                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <ui:TextBox Grid.Column="0" Text="{Binding FfmpegPath, UpdateSourceTrigger=LostFocus}"
+                                    PlaceholderText="ffmpeg"/>
+                        <ui:Button Grid.Column="1" Content="Browse..." Command="{Binding BrowseFfmpegCommand}" Margin="10,0,0,0"/>
+                    </Grid>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                               Text="ffmpeg converts song audio and background videos. Leave as 'ffmpeg' if it is on your PATH."/>
+                </StackPanel>
+            </Border>
+
+            <!-- advanced -->
+            <ui:CardExpander Header="Advanced" IsExpanded="False" Margin="0,14,0,0">
+                <StackPanel Margin="4">
+                    <StackPanel Orientation="Horizontal">
+                        <StackPanel Margin="0,0,18,0">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="Category ID"/>
+                            <ui:TextBox Width="90" Text="{Binding GenreIdText, UpdateSourceTrigger=LostFocus}"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Bottom" Orientation="Horizontal">
+                            <ui:Button Content="Open app data" Command="{Binding OpenAppDataCommand}" Margin="0,0,10,0"/>
+                            <ui:Button Content="Open game backups" Command="{Binding OpenBackupsCommand}"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,0"
+                               Text="The category ID groups converted songs in the game's data. Change it only if it clashes with another mod."/>
+                </StackPanel>
+            </ui:CardExpander>
+
+            <TextBlock Text="{Binding VersionText}" Style="{StaticResource Hint}"
+                       HorizontalAlignment="Center" Margin="0,22,0,0"/>
+            <TextBlock Text="Astro2Mai  -  by maimaidxer (Discord)" Style="{StaticResource Hint}" HorizontalAlignment="Center" Margin="0,2,0,18"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

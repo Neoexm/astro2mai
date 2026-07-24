@@ -1,0 +1,102 @@
+<ui:FluentWindow x:Class="Astro2Mai.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:vm="clr-namespace:Astro2Mai.App.ViewModels"
+        xmlns:views="clr-namespace:Astro2Mai.App.Views"
+        Title="Astro2Mai"
+        Width="1100" Height="760" MinWidth="960" MinHeight="660"
+        WindowStartupLocation="CenterScreen"
+        ExtendsContentIntoTitleBar="True"
+        WindowBackdropType="None"
+        WindowCornerPreference="Round"
+        Background="{StaticResource A2M.WindowBrush}"
+        Foreground="{StaticResource A2M.TextBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        AllowDrop="True" Drop="Window_Drop" DragOver="Window_DragOver">
+
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:SetupViewModel}">
+            <views:SetupView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ConvertViewModel}">
+            <views:ConvertView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:LibraryViewModel}">
+            <views:LibraryView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+            <views:SettingsView/>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- decorative colour blobs, MCM-style airy tint -->
+        <Grid Grid.RowSpan="2" IsHitTestVisible="False">
+            <Ellipse Width="620" Height="620" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-260,-220,0">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#2EF45292" Offset="0"/>
+                        <GradientStop Color="#00F45292" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+            <Ellipse Width="680" Height="680" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-260,0,0,-300">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#295684F4" Offset="0"/>
+                        <GradientStop Color="#005684F4" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+        </Grid>
+
+        <ui:TitleBar Grid.Row="0" Title="Astro2Mai">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="pack://application:,,,/Assets/icon.png"/>
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- nav rail -->
+            <Grid Grid.Column="0" Width="86"
+                  Visibility="{Binding IsSetupComplete, Converter={StaticResource BoolToVis}}">
+                <StackPanel VerticalAlignment="Top" Margin="0,6,0,0">
+                    <RadioButton Style="{StaticResource NavItem}" GroupName="nav"
+                                 IsChecked="{Binding CurrentNav, Converter={StaticResource StrEq}, ConverterParameter=convert}">
+                        <StackPanel>
+                            <ui:SymbolIcon Symbol="MusicNote224" FontSize="22" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Convert" FontSize="11" Margin="0,4,0,0" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavItem}" GroupName="nav"
+                                 IsChecked="{Binding CurrentNav, Converter={StaticResource StrEq}, ConverterParameter=library}">
+                        <StackPanel>
+                            <ui:SymbolIcon Symbol="Library24" FontSize="22" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Library" FontSize="11" Margin="0,4,0,0" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavItem}" GroupName="nav"
+                                 IsChecked="{Binding CurrentNav, Converter={StaticResource StrEq}, ConverterParameter=settings}">
+                        <StackPanel>
+                            <ui:SymbolIcon Symbol="Settings24" FontSize="22" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Settings" FontSize="11" Margin="0,4,0,0" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+            </Grid>
+
+            <ContentControl Grid.Column="1" Content="{Binding CurrentPage}" Focusable="False"/>
+        </Grid>
+    </Grid>
+</ui:FluentWindow>

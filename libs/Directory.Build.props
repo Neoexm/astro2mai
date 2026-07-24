@@ -1,0 +1,3 @@
+<Project>
+  <!-- Isolate vendored libraries from the solution's root build props. -->
+</Project>

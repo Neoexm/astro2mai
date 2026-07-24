@@ -1,0 +1,79 @@
+<UserControl x:Class="Astro2Mai.App.Views.SetupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="560" Margin="32,28,32,40" HorizontalAlignment="Center">
+
+            <Image Source="pack://application:,,,/Assets/icon.png" Width="92" Height="92" Margin="0,8,0,14"/>
+            <TextBlock Text="Astro2Mai" FontSize="30" FontWeight="SemiBold"
+                       FontFamily="Segoe UI Variable Display, Segoe UI"
+                       HorizontalAlignment="Center" Foreground="{StaticResource A2M.TextBrush}"/>
+            <TextBlock Text="Turn AstroDX charts into playable maimai DX songs."
+                       FontSize="14" Foreground="{StaticResource A2M.SubtleBrush}"
+                       HorizontalAlignment="Center" Margin="0,4,0,24"/>
+
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Where is your game?"/>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,14"
+                               Text="Pick your maimai DX folder - the one containing Package or Sinmai_Data. Astro2Mai reads it to detect installed songs and to borrow an audio template; anything it changes later is always backed up first."/>
+
+                    <StackPanel Orientation="Horizontal">
+                        <ui:Button Appearance="Primary" Content="Choose game folder..."
+                                   Command="{Binding BrowseCommand}" Padding="18,8"/>
+                        <ui:ProgressRing IsIndeterminate="True" Width="22" Height="22" Margin="14,0,0,0"
+                                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>
+                        <TextBlock Text="{Binding BusyText}" Margin="10,0,0,0" VerticalAlignment="Center"
+                                   Foreground="{StaticResource A2M.SubtleBrush}"
+                                   Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>
+                    </StackPanel>
+
+                    <!-- validation result -->
+                    <Border Margin="0,16,0,0" CornerRadius="10" Padding="14"
+                            Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{StaticResource A2M.OkSoftBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ResultOk}" Value="False">
+                                        <Setter Property="Background" Value="{StaticResource A2M.ErrSoftBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="18"
+                                               Foreground="{StaticResource A2M.OkBrush}"
+                                               Visibility="{Binding ResultOk, Converter={StaticResource BoolToVis}}"/>
+                                <ui:SymbolIcon Symbol="ErrorCircle24" FontSize="18"
+                                               Foreground="{StaticResource A2M.ErrBrush}"
+                                               Visibility="{Binding ResultOk, Converter={StaticResource InvBoolToVis}}"/>
+                                <TextBlock Text="{Binding ResultHeadline}" FontWeight="SemiBold" Margin="8,0,0,0"
+                                           VerticalAlignment="Center" TextWrapping="Wrap"
+                                           Foreground="{StaticResource A2M.TextBrush}"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding GamePathDisplay}" FontSize="12"
+                                       Foreground="{StaticResource A2M.SubtleBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                            <TextBlock Text="{Binding SongsLine}" FontSize="13" Margin="0,1,0,0"
+                                       Foreground="{StaticResource A2M.TextBrush}"
+                                       Visibility="{Binding SongsLine, Converter={StaticResource NullToCollapsed}}"/>
+                            <TextBlock Text="{Binding DonorLine}" FontSize="13" Margin="0,1,0,0"
+                                       Foreground="{StaticResource A2M.TextBrush}"
+                                       Visibility="{Binding DonorLine, Converter={StaticResource NullToCollapsed}}"/>
+                            <TextBlock Text="{Binding ModeLine}" FontSize="13" Margin="0,1,0,0"
+                                       Foreground="{StaticResource A2M.TextBrush}"
+                                       Visibility="{Binding ModeLine, Converter={StaticResource NullToCollapsed}}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <ui:Button Appearance="Primary" Content="Continue" Margin="0,16,0,0"
+                               HorizontalAlignment="Stretch" Padding="0,10" FontSize="15"
+                               Command="{Binding ContinueCommand}"
+                               Visibility="{Binding ResultOk, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

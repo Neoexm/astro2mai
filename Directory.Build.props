@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);NETSDK1188;CA2255</NoWarn>
+    <!--
+      Do NOT enable InvariantGlobalization. WPF (Astro2Mai.App) crashes at first window layout under
+      invariant-globalization mode ("Cannot find non-neutral culture related to 'en-us'"). Locale-proof
+      number parsing (double.Parse("145.0") on comma-decimal locales, which MaiLib relies on) is instead
+      guaranteed at runtime by CultureBootstrap in Astro2Mai.Core, WITHOUT disabling globalization.
+    -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+</Project>
