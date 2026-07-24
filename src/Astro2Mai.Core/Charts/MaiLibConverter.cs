@@ -42,6 +42,13 @@ public sealed class MaiLibConverter : IChartConverter
         }
         catch (Exception ex)
         {
+            // Surface an AstroDX-only construct (e.g. a touch-zone slide) as a clear, actionable reason
+            // rather than a raw parser stack trace. The parser wraps the original in a ParsingException,
+            // so walk the inner chain to find the specific cause.
+            if (FindUnsupported(ex) is { } unsupported)
+                throw new ChartConversionException(
+                    $"inote_{simaiIndex} uses notation maimai can't represent: {unsupported.Message}", ex)
+                    { Unsupported = true };
             throw new ChartConversionException($"MaiLib failed to parse inote_{simaiIndex}: {ex.Message}", ex);
         }
 
@@ -74,6 +81,14 @@ public sealed class MaiLibConverter : IChartConverter
             Version = version,
             Warnings = warnings,
         };
+    }
+
+    /// <summary>Walks the inner-exception chain for an AstroDX-only notation that ma2 can't represent.</summary>
+    private static UnsupportedChartNotationException? FindUnsupported(Exception? ex)
+    {
+        for (; ex is not null; ex = ex.InnerException)
+            if (ex is UnsupportedChartNotationException u) return u;
+        return null;
     }
 
     /// <summary>Reads the total note count from the ma2 statistics block (T_NUM_ALL).</summary>

@@ -433,6 +433,12 @@ public class SimaiParser : IParser
             noteType = NoteType.SI_;
         }
 
+        // A slide may omit its end key (e.g. the wifi "1w[2##1]"): the slot where the end key belongs
+        // holds a duration bracket or nothing. A maimai wifi always spans to the opposite lane, so
+        // default an omitted end key to the opposite of the start (start + 4 mod 8) — a valid, sensible
+        // fallback for any slide type rather than crashing the whole chart.
+        if (endKeyCandidate.Length == 0 || !char.IsDigit(endKeyCandidate[0]))
+            endKeyCandidate = ((slideStartCandidate.KeyNum + 4) % 8 + 1).ToString();
         int fixedKeyCandidate = int.Parse(endKeyCandidate) - 1;
         if (fixedKeyCandidate < 0) endKeyCandidate += 8;
         double[] durationResult = GetTimeCandidates(bpm, sustainCandidate, true);
@@ -711,6 +717,13 @@ public class SimaiParser : IParser
                 if (endPos == -1) throw new Exception($"Unclosed time notation: {token}");
                 notation =  token.Substring(0, endPos + 1);
             }
+            else if (token[0] is 'A' or 'B' or 'C' or 'D' or 'E')
+                // A/B/C/D/E are touch-sensor zones. Using one as a slide point (e.g. "E6-D6", "C1-…",
+                // "A8w") is an AstroDX-only effect: maimai has no touch slides, so the ma2 format cannot
+                // represent it. Fail with a clear, specific reason instead of a generic parser error.
+                throw new UnsupportedChartNotationException(
+                    $"touch-zone slide '{originToken}' — maimai charts do not support slides between touch " +
+                    "sensors (the A/B/C/D/E zones); this is an AstroDX-only visual effect with no ma2 equivalent.");
             else throw new Exception($"Cannot parse notation {token} in slide: {originToken}");
 
             slideCandidate += notation;
@@ -762,8 +775,11 @@ public class SimaiParser : IParser
             {
                 string durationCandidate = newDurationCandidate.Replace("[", "").Replace("]", "");
                 string[] numList = durationCandidate.Split(':');
-                int quaver = int.Parse(numList[0]) * actualSlidePart;
-                int multiple = int.Parse(numList[1]);
+                // Quaver (the beat divisor) is normally an integer, but the beat count can be
+                // fractional in Utage/joke charts (e.g. [10:0.01]). Parse both as doubles so a
+                // decimal beat count doesn't throw; the divisor is scaled across the slide segments.
+                double quaver = double.Parse(numList[0]) * actualSlidePart;
+                double multiple = double.Parse(numList[1]);
                 newDurationCandidate = $"[{quaver}:{multiple}]";
             }
             else
@@ -967,7 +983,14 @@ public class SimaiParser : IParser
 
 public class ParsingException(Exception ex, int bar, int tick, string token, string tokenSet)
     : Exception(
-        $"Simai Parser encountered an error while parsing after bar {bar} tick {tick} when parsing token {token} in each group “{tokenSet}”: \n{ex.Message}\nOriginal Stack:\n{ex.StackTrace}\n");
+        $"Simai Parser encountered an error while parsing after bar {bar} tick {tick} when parsing token {token} in each group “{tokenSet}”: \n{ex.Message}\nOriginal Stack:\n{ex.StackTrace}\n", ex);
+
+/// <summary>
+/// Thrown when a chart uses AstroDX-specific notation that has no equivalent in maimai's ma2 format
+/// (e.g. touch-zone slides). Distinct from a plain parser error so callers can report a clear,
+/// actionable reason instead of a raw stack trace.
+/// </summary>
+public class UnsupportedChartNotationException(string message) : Exception(message);
 
 public class Fraction
 {

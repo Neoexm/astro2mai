@@ -36,4 +36,11 @@ public interface IChartConverter
 public sealed class ChartConversionException : Exception
 {
     public ChartConversionException(string message, Exception? inner = null) : base(message, inner) { }
+
+    /// <summary>
+    /// True when the difficulty uses AstroDX-specific notation that maimai's ma2 format cannot
+    /// represent (e.g. touch-zone slides) — i.e. a genuine format limitation, not a converter bug.
+    /// Lets callers give the user an accurate reason.
+    /// </summary>
+    public bool Unsupported { get; init; }
 }

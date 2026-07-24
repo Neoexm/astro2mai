@@ -65,4 +65,45 @@ public class ChartConversionTests
         Assert.Equal(4, r.NoteCount);
         Assert.Contains(r.Warnings, w => w.Contains("comment"));
     }
+
+    [Fact]
+    public void ConnectingSlide_WithDecimalBeatDuration_Converts()
+    {
+        // Utage/joke charts use fractional beat counts like [10:0.01]. The connecting-slide splitter
+        // previously did int.Parse on the beat count and threw. It must now convert.
+        var conv = new MaiLibConverter();
+        var r = conv.Convert(Maidata("(120){8}1p4>3q6>5p8<7v2<1[10:0.01]b,"), simaiIndex: 5);
+        Assert.True(r.NoteCount > 0, "Decimal-duration connecting slide should produce notes.");
+    }
+
+    [Fact]
+    public void SubTickSlideDuration_DoesNotCollapseToZero()
+    {
+        // A positive but sub-tick slide duration used to round to 0 ticks and trip SlideGroup's guard.
+        var conv = new MaiLibConverter();
+        var r = conv.Convert(Maidata("(120){8}1-5[100:0.01],"), simaiIndex: 5);
+        Assert.True(r.NoteCount > 0, "A tiny-but-positive slide duration must still convert.");
+    }
+
+    [Fact]
+    public void OmittedWifiEndKey_Converts()
+    {
+        // A wifi slide with the end key omitted ("1w[2##1]") — maimai wifi always spans to the opposite
+        // lane, so the omitted end key defaults there instead of crashing.
+        var conv = new MaiLibConverter();
+        var r = conv.Convert(Maidata("(120){4}1w[2##1],"), simaiIndex: 5);
+        Assert.True(r.Ma2Text.Contains("SF_"), "Expected a wifi (SF_) slide in the ma2 output.");
+    }
+
+    [Fact]
+    public void TouchZoneSlide_ReportedAsUnsupported_NotRawCrash()
+    {
+        // Sliding between touch sensors (A/B/C/D/E) is an AstroDX-only effect with no ma2 equivalent.
+        // It must surface as a clear, flagged reason — not a raw parser stack trace.
+        var conv = new MaiLibConverter();
+        var ex = Assert.Throws<ChartConversionException>(
+            () => conv.Convert(Maidata("(120){4}E6-D6[8:1],"), simaiIndex: 5));
+        Assert.True(ex.Unsupported, "Touch-zone slide should be flagged Unsupported.");
+        Assert.Contains("touch", ex.Message, StringComparison.OrdinalIgnoreCase);
+    }
 }

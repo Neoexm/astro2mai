@@ -79,6 +79,8 @@ public sealed class Astro2MaiConverter
         // Stage 2: charts
         Directory.CreateDirectory(layout.MusicDir);
         var charts = new List<(SimaiDifficulty diff, ChartConversionResult conv)>();
+        var skipReasons = new List<string>();
+        bool anyUnsupported = false;
         foreach (var d0 in meta.PlayableDifficulties)
         {
             // Apply optional GUI/CLI overrides (level / designer) over the parsed values.
@@ -107,9 +109,24 @@ public sealed class Astro2MaiConverter
             catch (ChartConversionException ex)
             {
                 result.Warnings.Add($"Chart {d.Slot} skipped: {ex.Message}");
+                skipReasons.Add($"{d.Slot}: {ex.Message}");
+                anyUnsupported |= ex.Unsupported;
             }
         }
-        if (charts.Count == 0) throw new InvalidOperationException("No difficulties converted — cannot build a package.");
+        if (charts.Count == 0)
+        {
+            // Give the real reason(s) — not just "nothing converted". When every difficulty uses
+            // AstroDX-only notation (e.g. touch-zone slides), say so plainly so the user knows it's a
+            // maimai format limitation, not a tool failure.
+            string detail = skipReasons.Count > 0
+                ? " Reason: " + string.Join("; ", skipReasons)
+                : "";
+            string hint = anyUnsupported
+                ? " This chart relies on AstroDX effects (touch-zone slides) that the maimai DX chart" +
+                  " format does not support, so it cannot be converted to a playable maimai chart."
+                : "";
+            throw new InvalidOperationException($"No difficulties converted — cannot build a package.{detail}{hint}");
+        }
 
         // Stage 2b: lead-in normalisation (official convention, mirrored from MaiChartManager's importer):
         // the first note must not sit in bar 0 — bar 0 is the lead-in where official tracks carry their

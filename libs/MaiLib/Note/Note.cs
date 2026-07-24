@@ -888,6 +888,11 @@ public abstract class Note : IEquatable<Note>, INote, IComparable
             if (NoteGenre is NoteGenre.SLIDE && WaitTickStamp != 0) tickCandidate = WaitTickStamp;
             LastTimeStamp = GetTimeStamp(tickCandidate) + CalculatedLastTime;
             LastLength = GetTickStampByTime(LastTimeStamp) - tickCandidate;
+            // A positive but sub-tick duration rounds to 0 ticks — e.g. Utage visual-effect slides
+            // ([10:0.01]) or a single duration split across many connecting-slide segments. A real
+            // slide/hold must occupy at least one tick, otherwise SlideGroup.Update() rejects the
+            // whole group. Clamp up to the minimum representable length.
+            if (LastLength <= 0 && CalculatedLastTime > 0) LastLength = 1;
         }
 
         double bpmUnit = GetBPMTimeUnit(BPM);
